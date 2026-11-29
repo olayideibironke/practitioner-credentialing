@@ -1,0 +1,20 @@
+Implement Just Ventures AI Fellowship Challenge E — Practitioner Credentialing in this repository.
+
+The submission deadline is today, November 29, 2026. Prioritize an evidence-grounded, working implementation.
+
+First inspect the complete assignment, snapshot schema, original stakeholder interview, LARK-MSO-2026.1 procedure, existing README, and repository configuration.
+
+Build the required three-stage credentialing workflow, preserving the distinction between applicant records, authoritative attestations, verification results, practitioner decisions, and privilege determinations.
+
+Requirements:
+1. Implement a deterministic, reproducible processing engine with three chronological snapshot stages and SHA-256 predecessor linkage.
+2. Follow the exact credentialing-snapshot/1 schema.
+3. Create the required practitioner register, verification report, privilege/decision outputs, source manifest, rules documentation, README, SKILL.md, run log, and automated tests as required by the assignment.
+4. Preserve the original interview, assignment, and procedure files byte-for-byte.
+5. Locate and inspect available source exports, including attester-table.md, privilege-criteria.md, authority-roster.md, and the three office-export batches.
+6. If source exports are inaccessible, document each missing dependency explicitly and produce a truthful partial result. Do not invent practitioner identities, attestations, primary-source verifications, eligibility decisions, approvals, or clinical privileges.
+7. Validate snapshots against the repository schema, test predecessor SHA-256 chaining, and run all available tests.
+8. Keep Entire enabled and its hooks intact. Never bypass or disable them.
+9. Do not push to GitHub, submit to Classroom, or create a Git commit. I will handle those after verification.
+
+Do the implementation now rather than stopping after a plan. Report the actual test results, files created, data availability, and any unresolved blockers.
