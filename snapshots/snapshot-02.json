@@ -1,0 +1,53 @@
+{
+  "schema_version": "credentialing-snapshot/1",
+  "snapshot_id": "snapshot-02-2026-11-15",
+  "predecessor": {
+    "path": "snapshots/snapshot-01.json",
+    "sha256": "48f366ded25c377b0e8486b9105732cc400cbfa66ce32a7c19e447516a27a79e"
+  },
+  "batch": 2,
+  "as_of": "2026-11-15",
+  "consumed": {
+    "record_files": [
+      "batch-02/(missing record export)"
+    ],
+    "documents": []
+  },
+  "produced": [
+    "snapshots/snapshot-02.json",
+    "outputs/practitioner-register.md",
+    "outputs/verification-report.md",
+    "outputs/privilege-decisions.md",
+    "outputs/source-manifest.md",
+    "outputs/rules.md",
+    "outputs/run-log.md"
+  ],
+  "rules_file": "outputs/rules.md",
+  "applications": [
+    {
+      "application_id": "UNAVAILABLE_SOURCE_EXPORTS",
+      "revision": 1,
+      "status": "intake-incomplete",
+      "elements": {
+        "licensure": "outstanding",
+        "experience": "outstanding",
+        "gaps": "outstanding",
+        "education": "outstanding",
+        "certification": "outstanding",
+        "references": "outstanding"
+      },
+      "packet_presentable": false,
+      "decisions": [],
+      "approval_decision_id": null,
+      "activation": null,
+      "monitored_conditions": [],
+      "action_queue": [
+        {
+          "item": "Obtain and ingest the office export batches and authoritative source tables before processing any practitioner file.",
+          "owner": "Medical Staff Office",
+          "due": null
+        }
+      ]
+    }
+  ]
+}
