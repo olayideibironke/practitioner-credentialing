@@ -59,7 +59,7 @@ class CaseLedger:
             self.applications[cid][rev] = e
         elif kind in ("verification", "reference", "disposition", "decision",
                       "withdrawal", "condition-satisfied", "reconciliation",
-                      "outreach"):
+                      "outreach", "packet"):
             self.events[cid].append(e)
         else:
             self.issues.append("Unrecognized event kind " + str(kind) + " for " + cid)
@@ -172,8 +172,10 @@ class CaseLedger:
                 reason = "Decision references superseded or incorrect application revision"
             elif x.get("application_id") != application["application_id"]:
                 reason = "Decision has different applicant identity"
-            elif not packet or not x.get("packet_presentable_before_decision"):
-                reason = "No demonstrated presentable packet before decision date"
+            elif not packet or not any(p.get("type") == "packet" and p.get("revision") == rev
+                                       and p.get("presentable") is True and p.get("date")
+                                       and parse_day(p["date"]) < day for p in events):
+                reason = "No independently recorded presentable packet for this revision before decision date"
             elif outcome in OUTCOMES - {"approved","recommended"} and not x.get("reason"):
                 reason = "Reason required for non-plain approval or negative recommendation"
             elif body == "Governing Body" and rev in seen_gb and x.get("supersedes") != seen_gb[rev]:
@@ -219,8 +221,7 @@ class CaseLedger:
                 actions.append(action("Signed authorization missing; no primary-source requests permitted"))
             else:
                 elements, dispositions = self._verification(app, events, today, actions)
-                if any(x.get("type") == "reference" for x in events):
-                    elements = self._references(app, events, today, actions, elements)
+                elements = self._references(app, events, today, actions, elements)
                 if self.privileges is None:
                     elements["certification"] = "eligibility-question"
                     actions.append(action("Current privilege criteria unavailable; no grant eligibility determined"))
@@ -230,7 +231,9 @@ class CaseLedger:
                 packet = (not missing and
                           all(value in ("resolved","finding") for value in elements.values()) and
                           all(x not in ("routed-to-clinical-director","discrepancy") for x in elements.values()) and
-                          bool(app.get("packet_revision") == rev) and
+                          any(x.get("type") == "packet" and x.get("revision") == rev
+                                  and x.get("presentable") is True and x.get("date")
+                                  and parse_day(x["date"]) <= today for x in events) and
                           not any(value == "finding" for name,value in elements.items()
                                   if name == "licensure" and name not in dispositions))
             status = "in-verification"
