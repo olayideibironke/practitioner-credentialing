@@ -107,6 +107,8 @@ def validate(snapshot, schema=None):
 def report_outputs(root, snapshots, provenance, dependencies, errors):
     folder=root/"outputs"
     folder.mkdir(exist_ok=True)
+    deliverables=root/"deliverables"
+    deliverables.mkdir(exist_ok=True)
     final=snapshots[-1]["applications"]
     real=[x for x in final if x["application_id"] != MISSING_ID]
     manifest=[
@@ -168,6 +170,62 @@ def report_outputs(root, snapshots, provenance, dependencies, errors):
         logs.append(f"- Batch {item['batch']} ({item['as_of']}): "+json.dumps(dict(counts),sort_keys=True))
     logs.append("- No letters sent, primary-source queries issued, clinical judgments or committee approvals created by this tool.")
     write(folder/"run-log.md","\n".join(logs)+"\n")
+    # Assignment-facing documents live in deliverables/, distinct from the
+    # internal diagnostic snapshots: absent office exports are BLOCKED, not
+    # successful business-state snapshots.
+    write(deliverables/"run-log.md",
+          "# Challenge E — Actual execution and source status\\n\\n"
+          + "| Batch | Required as-of | Processing status | Evidence |\\n"
+          + "|---|---|---|---|\\n"
+          + "".join(f"| {i} | {day} | **BLOCKED** | No authentic office export batch or corresponding source tables accessible |\\n"
+                    for i,day in enumerate(DATES,1))
+          + "\\nCommands executed by GitHub Actions: "
+          + "`python -m unittest discover -s tests -v`, "
+          + "`python -m credentialing.engine --run`, "
+          + "`python -m credentialing.engine --validate`.\\n\\n"
+          + "The engine produces internal evidence-limited diagnostic snapshots "
+          + "under `snapshots/` but those **are not** the assignment's sealed "
+          + "`deliverables/snapshots/batch-0N.json` outputs. Those files are "
+          + "not generated while the export batches are unavailable. "
+          + "No genuine practitioner records were consumed.\\n\\n"
+          + "The required actual entire.io session capture must be checked "
+          + "against the original coding session; this self-authored run log "
+          + "does not replace it.\\n")
+    write(deliverables/"verification.md",
+          "# Challenge E — Verification and source limits\\n\\n"
+          + "**Result: BLOCKED for original-case verification.** No original "
+          + "office export batch, attester table, privilege criteria or authority "
+          + "roster could be inspected. No actual practitioner count, verification "
+          + "result, committee decision, packet readiness or activation can "
+          + "be independently checked.\\n\\n"
+          + "## Independently recomputed check (synthetic tests only)\\n\\n"
+          + "The inclusive gap between 2025-04-02 and 2025-11-30 contains "
+          + "243 calendar days: April 2–30 (29) + May (31) + June (30) "
+          + "+ July (31) + August (31) + September (30) + October (31) "
+          + "+ November (30) = 243 days. This is greater than the "
+          + "180-day Clinical Director threshold described in LARK-MSO-2026.1 "
+          + "§3. This arithmetic was recomputed from calendar month lengths, "
+          + "independently of the Skill's gap-merging function. The scenario "
+          + "is **fictional test input**, not an office file.\\n\\n"
+          + "## Checks on available evidence\\n\\n"
+          + "- The original procedure is accessible at "
+          + "https://docs.google.com/document/d/1v442U759TGLwnElS24xF1MmvovZjBSHy4KKe2Nl-GDk/edit\\n"
+          + "- The unchanged snapshot.schema.json is checked by the Python "
+          + "JSON Schema validator and a predecessor SHA-256 chain check.\\n"
+          + "- Synthetic regression tests cover intake, evidence gating, "
+          + "career gaps, reference eligibility and Governing Body activation.\\n"
+          + "- The supplied three training-case exports and governing tables "
+          + "remain missing; no assessor-facing source-backed snapshot is "
+          + "declared sealed or supported.\\n\\n"
+          + "## Pending required verification\\n\\n"
+          + "On obtaining the three actual exports, process each against "
+          + "the original source records; recompute at least one **real "
+          + "case quantity** independently of the Skill and document "
+          + "application ID, original page/row, governing rule, expected "
+          + "versus actual result and any correction.\\n")
+    # Keep the rule register in the exact assignment folder as well.
+    write(deliverables/"rules.md", (folder/"rules.md").read_text(encoding="utf-8"))
+
 
 def rules(root):
     text="""# Applied rules: LARK-MSO-2026.1
