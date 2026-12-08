@@ -1,15 +1,40 @@
 {
-  "schema_version": "credentialing-snapshot/1",
-  "snapshot_id": "snapshot-01-2026-11-01",
-  "predecessor": null,
-  "batch": 1,
+  "applications": [
+    {
+      "action_queue": [
+        {
+          "due": null,
+          "item": "Required applicant exports and governing tables are unavailable",
+          "owner": "Medical Staff Office"
+        }
+      ],
+      "activation": null,
+      "application_id": "UNAVAILABLE_SOURCE_EXPORTS",
+      "approval_decision_id": null,
+      "decisions": [],
+      "elements": {
+        "certification": "outstanding",
+        "education": "outstanding",
+        "experience": "outstanding",
+        "gaps": "outstanding",
+        "licensure": "outstanding",
+        "references": "outstanding"
+      },
+      "monitored_conditions": [],
+      "packet_presentable": false,
+      "revision": 1,
+      "status": "intake-incomplete"
+    }
+  ],
   "as_of": "2026-11-01",
+  "batch": 1,
   "consumed": {
+    "documents": [],
     "record_files": [
-      "batch-01/(missing record export)"
-    ],
-    "documents": []
+      "batch-01/(source batch unavailable)"
+    ]
   },
+  "predecessor": null,
   "produced": [
     "snapshots/snapshot-01.json",
     "outputs/practitioner-register.md",
@@ -20,31 +45,6 @@
     "outputs/run-log.md"
   ],
   "rules_file": "outputs/rules.md",
-  "applications": [
-    {
-      "application_id": "UNAVAILABLE_SOURCE_EXPORTS",
-      "revision": 1,
-      "status": "intake-incomplete",
-      "elements": {
-        "licensure": "outstanding",
-        "experience": "outstanding",
-        "gaps": "outstanding",
-        "education": "outstanding",
-        "certification": "outstanding",
-        "references": "outstanding"
-      },
-      "packet_presentable": false,
-      "decisions": [],
-      "approval_decision_id": null,
-      "activation": null,
-      "monitored_conditions": [],
-      "action_queue": [
-        {
-          "item": "Obtain and ingest the office export batches and authoritative source tables before processing any practitioner file.",
-          "owner": "Medical Staff Office",
-          "due": null
-        }
-      ]
-    }
-  ]
+  "schema_version": "credentialing-snapshot/1",
+  "snapshot_id": "snapshot-01-2026-11-01"
 }

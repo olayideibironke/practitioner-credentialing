@@ -1,6 +1,6 @@
-# Run log
+# Credentialing run log
 
-- 2026-11-29: Ran deterministic engine with no office exports available.
-- Produced snapshots for export dates 2026-11-01, 2026-11-15, and 2026-11-29.
-- Each snapshot contains the explicit `UNAVAILABLE_SOURCE_EXPORTS` sentinel only.
-- No practitioner, attestation, verification, decision, approval, or privilege was invented.
+- Batch 1 (2026-11-01): {"intake-incomplete": 1}
+- Batch 2 (2026-11-15): {"intake-incomplete": 1}
+- Batch 3 (2026-11-29): {"intake-incomplete": 1}
+- No letters sent, primary-source queries issued, clinical judgments or committee approvals created by this tool.

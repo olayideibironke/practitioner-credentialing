@@ -1,3 +1,5 @@
-# Verification report
+# Six-element verification report
 
-No verification was performed. The attester table, authority roster, and all three office-export batches are unavailable. Silence and missing files are not treated as verification.
+Verification states are source-gated. Missing attester roster or applicant-routed responses never pass.
+
+No real office export batch is present; no practitioner verification can be asserted.

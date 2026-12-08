@@ -1,17 +1,42 @@
 {
-  "schema_version": "credentialing-snapshot/1",
-  "snapshot_id": "snapshot-03-2026-11-29",
+  "applications": [
+    {
+      "action_queue": [
+        {
+          "due": null,
+          "item": "Required applicant exports and governing tables are unavailable",
+          "owner": "Medical Staff Office"
+        }
+      ],
+      "activation": null,
+      "application_id": "UNAVAILABLE_SOURCE_EXPORTS",
+      "approval_decision_id": null,
+      "decisions": [],
+      "elements": {
+        "certification": "outstanding",
+        "education": "outstanding",
+        "experience": "outstanding",
+        "gaps": "outstanding",
+        "licensure": "outstanding",
+        "references": "outstanding"
+      },
+      "monitored_conditions": [],
+      "packet_presentable": false,
+      "revision": 1,
+      "status": "intake-incomplete"
+    }
+  ],
+  "as_of": "2026-11-29",
+  "batch": 3,
+  "consumed": {
+    "documents": [],
+    "record_files": [
+      "batch-03/(source batch unavailable)"
+    ]
+  },
   "predecessor": {
     "path": "snapshots/snapshot-02.json",
-    "sha256": "d6471b9903c04705bc7aa3a4355e5f792f4ba7201c80abb38c0235b1894c29c9"
-  },
-  "batch": 3,
-  "as_of": "2026-11-29",
-  "consumed": {
-    "record_files": [
-      "batch-03/(missing record export)"
-    ],
-    "documents": []
+    "sha256": "87dd9a2f358c3e938abcac07a217e45bb61c21f5ac1031f3df317232e15d123d"
   },
   "produced": [
     "snapshots/snapshot-03.json",
@@ -23,31 +48,6 @@
     "outputs/run-log.md"
   ],
   "rules_file": "outputs/rules.md",
-  "applications": [
-    {
-      "application_id": "UNAVAILABLE_SOURCE_EXPORTS",
-      "revision": 1,
-      "status": "intake-incomplete",
-      "elements": {
-        "licensure": "outstanding",
-        "experience": "outstanding",
-        "gaps": "outstanding",
-        "education": "outstanding",
-        "certification": "outstanding",
-        "references": "outstanding"
-      },
-      "packet_presentable": false,
-      "decisions": [],
-      "approval_decision_id": null,
-      "activation": null,
-      "monitored_conditions": [],
-      "action_queue": [
-        {
-          "item": "Obtain and ingest the office export batches and authoritative source tables before processing any practitioner file.",
-          "owner": "Medical Staff Office",
-          "due": null
-        }
-      ]
-    }
-  ]
+  "schema_version": "credentialing-snapshot/1",
+  "snapshot_id": "snapshot-03-2026-11-29"
 }

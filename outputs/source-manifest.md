@@ -1,13 +1,26 @@
-# Source manifest
+# Credentialing source and provenance manifest
 
-| Dependency | Expected location | Availability | Effect |
-|---|---|---|---|
-| Assignment | `source-inputs/challenge-e-assignment.pdf` | Present | Scope and deliverables inspected |
-| Procedure | `source-inputs/LARK-MSO-2026.1.pdf` | Present | Procedure dependency present |
-| Interview | `interviews/project-e-practitioner-credentialing-20261126-1710.md` | Present | Preserved byte-for-byte |
-| Attester table | `source-inputs/attester-table.md` | Missing | No attestations or source admissibility asserted |
-| Privilege criteria | `source-inputs/privilege-criteria.md` | Missing | No privilege eligibility or groups determined |
-| Authority roster | `source-inputs/authority-roster.md` | Missing | No authority or approval admitted |
-| Office export batches 1–3 | `source-inputs/office-exports/batch-01..03/` | Missing | No practitioner records, attestations, verifications, decisions, or privileges processed |
+Original Work Sim interview and starter schema were preserved.
+The source Google Doc for procedure LARK-MSO-2026.1 was read via connected Google Drive.
+The supplied local procedure and challenge assignment PDFs remain unchanged.
 
-The sentinel application in each snapshot is a schema-required explicit missing-dependency marker and is not a practitioner identity.
+| Governing dependency | Source status |
+|---|---|
+| `attester-table.json` | unavailable |
+| `privilege-criteria.json` | unavailable |
+| `authority-roster.json` | unavailable |
+
+| Office batch | Export date | File references | Applications in snapshot |
+|---|---|---|---:|
+| 1 | 2026-11-01 | batch-01/(source batch unavailable) | 0 |
+| 2 | 2026-11-15 | batch-02/(source batch unavailable) | 0 |
+| 3 | 2026-11-29 | batch-03/(source batch unavailable) | 0 |
+
+Each admitted source record needs its original ID and page, tab/row or document locator.
+An input JSON wrapper is a secondary export, not proof of primary source verification.
+No verification or privilege eligibility is inferred when the attester/criteria/roster evidence is missing.
+
+## Evidence blockers
+- Batch 1: Source export folder unavailable
+- Batch 2: Source export folder unavailable
+- Batch 3: Source export folder unavailable
