@@ -28,6 +28,48 @@ def anniversary(day, years):
     except ValueError:
         return day.replace(year=day.year + years, month=2, day=28)
 
+def career_gaps(graduated_at, history, as_of, explanations=()):
+    """Inclusive interval merge; never decide whether a written explanation is persuasive."""
+    start = parse_day(graduated_at) + timedelta(days=1)
+    end = parse_day(as_of)
+    intervals = []
+    for row in history:
+        try:
+            a = parse_day(row["start"])
+            b = parse_day(row["end"]) if row.get("end") else end
+        except (KeyError, ValueError, TypeError):
+            return [{"start":start.isoformat(),"end":end.isoformat(),
+                     "days":None,"explained":False,"long_gap":False,
+                     "invalid_source_history":True}]
+        if a <= b:
+            intervals.append((max(a,start),min(b,end)))
+    intervals.sort()
+    merged = []
+    for a,b in intervals:
+        if a>end or b<start:
+            continue
+        if merged and a <= merged[-1][1] + timedelta(days=1):
+            merged[-1]=(merged[-1][0],max(merged[-1][1],b))
+        else:
+            merged.append((a,b))
+    holes=[]
+    cursor=start
+    for a,b in merged + [(end + timedelta(days=1),end + timedelta(days=1))]:
+        left,right=cursor,a-timedelta(days=1)
+        if left<=right and (right-left).days+1>=30:
+            explained=False
+            for ex in explanations:
+                try:
+                    explained |= bool(ex.get("written") and parse_day(ex["start"])<=left and
+                                      parse_day(ex["end"])>=right)
+                except (KeyError,ValueError,TypeError):
+                    pass
+            holes.append({"start":left.isoformat(),"end":right.isoformat(),
+                          "days":(right-left).days+1,"explained":explained,
+                          "long_gap":(right-left).days+1>=180})
+        cursor=max(cursor,b+timedelta(days=1))
+    return holes
+
 def action(item, owner="Medical Staff Office", due=None):
     return {"item": str(item), "owner": owner, "due": due}
 
@@ -96,7 +138,7 @@ class CaseLedger:
                 actions.append(action("Renew expired " + name + " verification"))
                 continue
             if state == "finding" and name in ("licensure", "gaps"):
-                elements[name] = "finding" if name == "licensure" else "routed-to-clinical-director"
+                elements[name] = "finding" if (name=="licensure" or name in dispositions) else "routed-to-clinical-director"
                 if name not in dispositions:
                     actions.append(action("Clinical Director disposition required for " + name))
             elif state in ("discrepancy", "routed-to-clinical-director", "eligibility-question"):
@@ -211,6 +253,17 @@ class CaseLedger:
             missing = ([x for x in COMPLETENESS if not checklist.get(x)] if isinstance(checklist,dict)
                        else list(COMPLETENESS))
             signed_release = isinstance(checklist,dict) and checklist.get("release_signed") is True
+            gaps = None
+            if app.get("professional_school_finished_at") and isinstance(app.get("history"),list):
+                gaps = career_gaps(app["professional_school_finished_at"], app["history"], today,
+                                   app.get("gap_explanations") or [])
+                if any(not g["explained"] for g in gaps):
+                    if "history_and_gap_explanations" not in missing:
+                        missing.append("history_and_gap_explanations")
+                    actions.append(action("Return unexplained 30+ day gap to applicant for written explanation"))
+                for g in gaps:
+                    if g["long_gap"]:
+                        actions.append(action("Refer 180+ day gap to Clinical Director: "+g["start"]+" to "+g["end"]))
             if missing:
                 actions.append(action("Request missing intake items in writing: " + ", ".join(missing), "Applicant"))
             elements = {x:"outstanding" for x in ELEMENTS}
@@ -222,12 +275,37 @@ class CaseLedger:
             else:
                 elements, dispositions = self._verification(app, events, today, actions)
                 elements = self._references(app, events, today, actions, elements)
+                if gaps is not None and any(not g["explained"] for g in gaps):
+                    elements["gaps"] = "return-incomplete"
+                elif gaps is not None and any(g["long_gap"] for g in gaps):
+                    has_long_disposition = any(
+                        e.get("type") == "disposition" and e.get("revision")==rev
+                        and e.get("element") == "gaps"
+                        and e.get("signed_by") == "Clinical Director" for e in events)
+                    elements["gaps"] = "finding" if has_long_disposition else "routed-to-clinical-director"
                 if self.privileges is None:
                     elements["certification"] = "eligibility-question"
                     actions.append(action("Current privilege criteria unavailable; no grant eligibility determined"))
                 elif not set(app.get("requested_privileges",[])) <= set(self.privileges):
                     elements["certification"] = "eligibility-question"
                     actions.append(action("Unsupported requested privilege group; route eligibility to Clinical Director"))
+                else:
+                    certs = {str(x.get("board")) for x in (app.get("certifications") or [])
+                             if x.get("verified") is True}
+                    training = app.get("training_months")
+                    unsupported=[]
+                    for group in app.get("requested_privileges", []):
+                        requirement=self.privileges[group]
+                        boards=requirement.get("boards") or [requirement.get("board")]
+                        minimum=requirement.get("minimum_training_months")
+                        if not certs.intersection(set(str(x) for x in boards if x)):
+                            unsupported.append(group+": board")
+                        if not isinstance(training,int) or not isinstance(minimum,int) or training < minimum:
+                            unsupported.append(group+": minimum training")
+                    if unsupported:
+                        elements["certification"] = "eligibility-question"
+                        actions.append(action("Privilege support not demonstrated: "+", ".join(unsupported),
+                                              "Clinical Director"))
                 packet = (not missing and
                           all(value in ("resolved","finding") for value in elements.values()) and
                           all(x not in ("routed-to-clinical-director","discrepancy") for x in elements.values()) and
