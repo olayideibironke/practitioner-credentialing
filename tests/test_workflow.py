@@ -1,12 +1,14 @@
 """All records in these tests are fictional and never submitted as office evidence."""
 import unittest
-from credentialing.workflow import CaseLedger, COMPLETENESS, ELEMENTS
+from credentialing.workflow import CaseLedger, COMPLETENESS, ELEMENTS, career_gaps
 
 def complete(cid="DEMO-001", rev=1, first="2026-10-01"):
     return {"event_id":f"A-{cid}-v{rev}","type":"application",
             "application_id":cid,"revision":rev,
             "received_at":first,"first_received_at":first,
             "requested_privileges":["PRIV-A"],
+            "certifications":[{"board":"BOARD-A","verified":True}],
+            "training_months":48,
             "completeness":{k:True for k in COMPLETENESS}}
 
 def evidence(cid="DEMO-001",rev=1):
@@ -53,6 +55,42 @@ def admit(l,*events):
         l.admit(event,"SYNTHETIC-TEST","test fixture only")
 
 class RulesTests(unittest.TestCase):
+    def test_gap_coverage_and_180_day_disposition_boundary(self):
+        gaps=career_gaps(
+            "2025-01-01",
+            [{"start":"2025-01-02","end":"2025-02-28"},
+             {"start":"2025-03-01","end":"2025-04-01"},
+             {"start":"2025-12-01","end":None}],
+            "2026-11-01",
+            [{"start":"2025-04-02","end":"2025-11-30","written":True}])
+        self.assertEqual(len(gaps),1)
+        self.assertTrue(gaps[0]["explained"])
+        self.assertTrue(gaps[0]["long_gap"])
+        self.assertEqual(gaps[0]["start"],"2025-04-02")
+        self.assertEqual(gaps[0]["end"],"2025-11-30")
+
+    def test_unexplained_gap_returns_intake_incomplete(self):
+        l=ledger()
+        a=complete()
+        a["professional_school_finished_at"]="2025-01-01"
+        a["history"]=[{"start":"2025-01-02","end":"2025-02-01"},
+                      {"start":"2025-05-01","end":None}]
+        a["written_request_at"]="2026-10-20"
+        admit(l,a,*evidence(),*references(),packet())
+        s=l.snapshot("2026-11-01")[0]
+        self.assertEqual(s["elements"]["gaps"],"return-incomplete")
+        self.assertEqual(s["status"],"intake-incomplete")
+        self.assertFalse(s["packet_presentable"])
+
+    def test_unverified_board_or_training_blocks_privileges(self):
+        l=ledger()
+        a=complete()
+        a["training_months"]=12
+        admit(l,a,*evidence(),*references(),packet(),decision())
+        s=l.snapshot("2026-11-01")[0]
+        self.assertEqual(s["elements"]["certification"],"eligibility-question")
+        self.assertIsNone(s["approval_decision_id"])
+
     def test_no_application_is_not_invented(self):
         self.assertEqual(ledger().snapshot("2026-11-01"),[])
 
