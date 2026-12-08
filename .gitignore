@@ -2,3 +2,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.env
+.env.*
+# Confidential original office files, applicant information and primary-source
+# correspondence must not be committed to this PUBLIC training repository.
+source-inputs/office-exports/
+source-inputs/attester-table.json
+source-inputs/privilege-criteria.json
+source-inputs/authority-roster.json
+private-data/
